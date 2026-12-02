@@ -1,0 +1,79 @@
+/* Spin off: one floating surface that is a pill over a selection, then a one-line field, then a "started" note.
+   Amp's popover tokens, so it reads as part of Amp. */
+[data-amp-tweaks-spin] {
+  --spin-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--color-popover);
+  color: var(--color-popover-foreground);
+  box-shadow: var(--shadow-popover, 0 0.75rem 2rem rgb(0 0 0 / 0.35));
+  font-size: var(--text-sm);
+  transition: opacity 140ms var(--spin-ease), scale 160ms var(--spin-ease);
+  @starting-style { opacity: 0; scale: 0.96; }
+}
+[data-amp-tweaks-spin][data-state="hidden"] { display: none; }
+[data-amp-tweaks-spin] > :is(textarea, [data-done], [data-error]) { display: none; }
+
+[data-amp-tweaks-spin] button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm, 0.25rem);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+[data-amp-tweaks-spin] button:hover { background: var(--color-accent); }
+[data-amp-tweaks-spin] button:focus-visible { outline: 1px solid var(--color-ring); }
+[data-amp-tweaks-spin] svg { width: 0.875rem; height: 0.875rem; color: var(--color-muted-foreground); }
+
+/* The field: the pill grows into it. */
+[data-amp-tweaks-spin]:is([data-state="form"], [data-state="sending"]) {
+  flex-direction: column;
+  align-items: stretch;
+  width: min(24rem, calc(100vw - 1rem));
+}
+[data-amp-tweaks-spin]:is([data-state="form"], [data-state="sending"]) [data-pill] { display: none; }
+[data-amp-tweaks-spin]:is([data-state="form"], [data-state="sending"]) textarea {
+  display: block;
+  max-height: 9rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: var(--text-sm--line-height, 1.25rem);
+}
+[data-amp-tweaks-spin] textarea::placeholder { color: var(--color-muted-foreground); }
+[data-amp-tweaks-spin][data-state="sending"] textarea { animation: amp-tweaks-spin-wait 1.2s ease-in-out infinite; }
+[data-amp-tweaks-spin][data-state="form"] [data-error]:not(:empty) {
+  display: block;
+  padding: 0 0.5rem 0.25rem;
+  color: var(--color-destructive);
+  font-size: var(--text-xs);
+}
+
+[data-amp-tweaks-spin][data-state="done"] [data-pill] { display: none; }
+[data-amp-tweaks-spin][data-state="done"] [data-done] { display: flex; align-items: center; gap: 0.25rem; padding-left: 0.5rem; }
+
+@keyframes amp-tweaks-spin-wait { 50% { opacity: 0.45; } }
+
+::highlight(amp-tweaks-spin) { background-color: color-mix(in srgb, var(--color-ring) 30%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-amp-tweaks-spin] { transition: none; }
+  [data-amp-tweaks-spin][data-state="sending"] textarea { animation: none; opacity: 0.6; }
+}

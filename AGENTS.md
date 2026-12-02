@@ -10,6 +10,7 @@ Tweaks run inside Amp's web client (SvelteKit, Tailwind) loaded through a local 
 - Style with Amp's tokens (`--color-*`, `--text-*`). To beat Amp's own `!important` rules, use `@layer amp-tweaks { … !important }`.
 - Act through Amp, not around it. Clicks, navigation and menus go through Amp's own (hidden) rows. Space threads 500 if you follow their href, and Amp's buttons ignore synthetic `.click()`.
 - For Amp's own data and commands (thread lineage, snooze, read state), call the SvelteKit remote functions Amp's UI calls, through `tweaks/focus-sidebar/amp/remote.js`: same origin, your session, and it finds a function's new hash after an Amp update. `/api/internal` needs a token a tweak doesn't have.
+- To start a thread or nest one under another, use `tweaks/spin-off/amp.js` (Amp's `createProjectThread` and `setThreadParentCommand`). It starts a thread where another one runs. A runner only starts threads in folders it serves, so leaving out the folder or naming a subfolder gets a 500.
 - Fail open. If a tweak can't find what it needs, leave Amp's UI visible.
 - A tweak can import another tweak's modules by relative path (`../focus-sidebar/amp/nav.js`). Every tweak folder's files are served, on or off, and only enabled tweaks load.
 - Amp can frame itself for the thread split (the proxy relaxes `frame-ancestors` and `X-Frame-Options` for same-origin frames only). Inside a frame only tweaks whose `tweak.json` has `"frames": true` load, and `<html>` has `data-amp-tweaks-frame`.

@@ -3,7 +3,7 @@
 //   ?tweaks=quick-replies,thread-outline  only those (default: all of them)   ?tweaks=off  Amp as it is
 //   ?sidebar  Amp's thread list beside the rail, with a few more made-up threads to open (for thread-tabs)
 // _thread-demo/shoot.mjs uses it for the README screenshots and clips, so nothing personal ends up in them.
-const ALL = ["calm-reading", "clickable-paths", "polish", "quick-replies", "runner-folders", "thread-outline", "thread-tabs", "tweak-settings"];
+const ALL = ["calm-reading", "clickable-paths", "polish", "quick-replies", "runner-folders", "spin-off", "thread-outline", "thread-tabs", "tweak-settings"];
 const THREAD = "T-0000b111-0000-4000-8000-000000000001";
 const params = new URLSearchParams(location.search);
 const wanted = params.get("tweaks") === "off" ? [] : (params.get("tweaks")?.split(",") ?? ALL);
@@ -19,6 +19,7 @@ window.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === "string" ? input : input.url, location.href);
   const p = url.pathname;
   if (p.startsWith("/api/threads/")) return json({
+    agentMode: "medium",
     env: { initial: { runnerID: "demo-mac", hostname: "demo-mac.local", trees: [{ uri: "file:///Users/demo/billing", repository: { url: "https://github.com/acme/billing.git" } }] } },
     meta: { statusMessage: { text: ASK, waitingOnInput: true } },
   });
@@ -34,7 +35,10 @@ window.fetch = async (input, init = {}) => {
   if (p === "/__amp-tweaks/changes.json") return realFetch("/changes.json");
   if (p === "/__amp-tweaks/act/tweak") { tweakState[url.searchParams.get("name")] = url.searchParams.get("on") === "1"; return json([]); }
   if (p.startsWith("/__amp-tweaks/")) return new Response(null, { status: 204 });
-  // Amp's own remote functions (devalue): an empty thread list, so no thread counts as a Space's.
+  // Amp's own remote functions (devalue). Starting and nesting a thread (spin-off) take a moment, then work.
+  if (p.endsWith("/createProjectThread")) { await new Promise(r => setTimeout(r, 900)); return json({ type: "result", data: JSON.stringify([{ _: 1 }, { ok: 2, threadID: 3 }, true, "T-0000b111-0000-4000-8000-000000000009"]) }); }
+  if (p.endsWith("/setThreadParentCommand")) return json({ type: "result", data: JSON.stringify([{ _: 1 }, { ok: 2 }, true]) });
+  // An empty thread list, so no thread counts as a Space's.
   if (p.startsWith("/_app/remote/")) return json({ type: "result", data: JSON.stringify([{ _: 1 }, { recentThreads: 2 }, []]) });
   return realFetch(input, init);
 };
@@ -143,7 +147,7 @@ if (params.has("notice")) document.querySelector("[data-transcript-entry-list]")
 
 const STYLE_ONLY = new Set(["calm-reading"]);
 const SCRIPT_ONLY = new Set(["polish"]);
-const MODULES = new Set(["thread-tabs"]); // folders with an index.js, loaded as ES modules like Amp's loader does
+const MODULES = new Set(["spin-off", "thread-tabs"]); // folders with an index.js, loaded as ES modules like Amp's loader does
 if (!params.has("keep-seen")) try { localStorage.removeItem("amp-tweaks:changes-seen"); } catch {}
 for (const k of ["amp-tweaks:tabs.open", "amp-tweaks:tabs.titles", "amp-tweaks:tabs.split"]) sessionStorage.removeItem(k);
 for (const name of wanted) {

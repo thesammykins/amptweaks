@@ -10,6 +10,8 @@ const KNOWN = {
   snoozeThreadCommand: "145jw2",
   markThreadsReadCommand: "145jw2",
   markThreadUnreadCommand: "145jw2",
+  setThreadParentCommand: "145jw2",
+  createProjectThread: "3abror",
 };
 const KEY = "amp-tweaks:focus.remoteIds";
 const ids = { ...KNOWN, ...JSON.parse(localStorage.getItem(KEY) || "{}") };

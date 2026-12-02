@@ -60,6 +60,14 @@ What you asked, down the right of long threads, with the headings of the section
 
 <img src="tweaks/thread-outline/images/rail.gif" width="420" alt="The outline tucking into a rail beside images and sliding back">
 
+### Spin off (`spin-off`)
+
+Select text in a thread and a New thread button appears over it. Say what the new thread should do and press Enter. It starts with your words, the text you selected and a link back. It runs in the same project, on the same orb or runner and folder, in the same mode, and sits under the thread you're in, in Amp's sidebar and the focus sidebar. ⌘Enter also opens it. ⌥Enter opens it in Amp's own new-thread box instead, where you can change any of that.
+
+A runner only starts threads in folders it serves. If the thread is in a subfolder of one of this Mac's runner folders, the new thread starts in that runner folder and is told which subfolder to work in.
+
+<img src="tweaks/spin-off/images/start.gif" width="420" alt="A line of a reply selected, a New thread button, a short ask typed, and Thread started">
+
 ### Clickable paths (`clickable-paths`)
 
 In threads that ran on a runner on this Mac, file paths Amp left as plain text open in Zed, VS Code or Cursor (whichever you have, or set `AMP_TWEAKS_EDITOR`), and commits open on GitHub. Amp's own file and commit links keep Amp's click; ⌥-click shows the file in Finder or opens the commit on GitHub. Orb threads and threads from other machines are left to Amp, which opens their files in its own tabs.

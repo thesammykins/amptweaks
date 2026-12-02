@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-03-spin-off",
+    "date": "2026-12-03",
+    "title": "Spin off a thread from what you select",
+    "body": "Select text in a thread and press New thread to start a thread about it, in the same project, runner and mode. It sits under the thread you're in. Enter starts it and keeps you where you are, ⌘Enter opens it, and ⌥Enter opens it in Amp's new-thread box.",
+    "tweak": "spin-off"
+  },
+  {
     "id": "2026-11-26-puck-trim",
     "date": "2026-11-26",
     "title": "Puck, trimmed to what works",

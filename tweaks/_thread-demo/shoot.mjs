@@ -27,6 +27,28 @@ const paragraph = async h => {
 const rail = async () => ({ x: 0, y: H - 300, width: 300, height: 300 });
 const news = async () => ({ x: 0, y: H - 240, width: 380, height: 240 });
 
+// spin-off: a line of the last answer, selected by dragging across it; the frame leaves room for the field above.
+const LINE = '[data-transcript-scroll-anchor-key$="3:assistant"] li:nth-of-type(2)';
+const aroundLine = async h => { const l = await h.rect(LINE); return { x: l.x - 40, y: l.y - 150, width: 620, height: 210 }; };
+const selectLine = async (h, ms = 500) => {
+  const l = await h.rect(LINE);
+  const [from, to] = [[l.x + 2, l.y + l.height / 2], [l.x + l.width - 4, l.y + l.height / 2]];
+  await h.glide(REST, from, 200);
+  await h.page("Input.dispatchMouseEvent", { type: "mousePressed", x: from[0], y: from[1], button: "left", buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 14; i++) { await h.page("Input.dispatchMouseEvent", { type: "mouseMoved", x: from[0] + (to[0] - from[0]) * i / 14, y: to[1], button: "left", buttons: 1 }); await sleep(ms / 14); }
+  await h.page("Input.dispatchMouseEvent", { type: "mouseReleased", x: to[0], y: to[1], button: "left", buttons: 0, clickCount: 1 });
+  await sleep(400);
+  return to;
+};
+const askAbout = async (h, at, text) => {
+  const pill = centre(await h.rect("[data-amp-tweaks-spin] [data-pill]"));
+  await h.glide(at, pill, 300); await sleep(200);
+  await h.click(...pill); await sleep(300);
+  for (const ch of text) { await h.page("Input.insertText", { text: ch }); await sleep(28); }
+  return pill;
+};
+const enter = h => h.page("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+
 const centre = r => [r.x + r.width / 2, r.y + r.height / 2];
 const tabRow = async () => ({ x: 0, y: 0, width: 1000, height: 190 });
 const row = n => `.amp-list a:nth-child(${n})`;
@@ -52,6 +74,27 @@ const SHOTS = {
       await sleep(700);
       await h.glide(reply, [reply[0] + 300, chip[1] + 110], 400);
       await sleep(700);
+    },
+  },
+  "spin-off/select.png": {
+    query: "tweaks=spin-off", frame: aroundLine, setup: "scrollTo(document.querySelectorAll('h3')[2])",
+    act: async h => { const at = await selectLine(h, 150); await h.glide(at, REST, 100); await sleep(300); },
+  },
+  "spin-off/ask.png": {
+    query: "tweaks=spin-off", frame: aroundLine, setup: "scrollTo(document.querySelectorAll('h3')[2])",
+    act: async h => { const at = await selectLine(h, 150); await askAbout(h, at, "Find out which 429s we still drop"); await h.glide(REST, REST, 10); await sleep(200); },
+  },
+  "spin-off/start.gif": {
+    query: "tweaks=spin-off", frame: aroundLine, setup: "scrollTo(document.querySelectorAll('h3')[2])",
+    act: async h => {
+      const at = await selectLine(h);
+      await sleep(400);
+      const pill = await askAbout(h, at, "Find out which 429s we still drop");
+      await sleep(400);
+      await enter(h);
+      await sleep(1800);
+      await h.glide(pill, centre(await h.rect("[data-amp-tweaks-spin] [data-open]")), 300);
+      await sleep(900);
     },
   },
   "thread-outline/outline.png": { query: "tweaks=thread-outline", frame: rightSide, setup: "scrollTo(document.querySelector('h3'))" },
