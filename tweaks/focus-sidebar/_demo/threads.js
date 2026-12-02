@@ -51,7 +51,7 @@ export const THREADS = [
   { id: "T-bundle", title: "Trim bundle size", state: "idle", status: "Saved 180 KB", repo: "web", ago: 700 },
   { id: "T-sso", title: "Add SSO for teams", state: "idle", status: "Merged", repo: "api", ago: 1300 },
   { id: "T-ipad", title: "Fix scroll jank on iPad", state: "idle", status: "Fixed in 1.4.2", repo: "mobile", ago: 1800 },
-  { id: "T-empty", title: "Polish empty states", state: "idle", status: "Updated 6 screens", repo: "web", ago: 2600 },
+  { id: "T-empty", title: "Polish empty states", state: "idle", status: "Updated 6 screens", repo: "web", branch: "empty-states", ago: 2600 },
   { id: "T-cold", title: "Profile cold start", state: "idle", status: "Cut launch time by 22%", repo: "mobile", ago: 3500 },
-  { id: "T-cron", title: "Move cron jobs to queues", state: "idle", status: "Migrated 7 jobs", repo: "infra", ago: 4300 },
+  { id: "T-cron", title: "Move cron jobs to queues", state: "idle", status: "Migrated 7 jobs", repo: "infra", branch: "cron-queues", ago: 4300 },
 ];

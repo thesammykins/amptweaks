@@ -71,6 +71,21 @@ def tweak_sources() -> tuple[dict[str, Path], dict[str, Path]]:
     return folders, loose
 
 
+# A tweak's .html pages, such as a sandboxed frame it puts in Amp. They're served, never injected into Amp's page.
+PAGE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+
+
+def tweak_page(name: str) -> Path | None:
+    """The .html file served as "<tweak>/<path>", in any tweak folder (on or off), or None."""
+    folders, _ = tweak_sources()
+    tweak, _, rest = name.partition("/")
+    d = folders.get(tweak)
+    if d is None or not rest.endswith(".html") or any(part.startswith(("_", ".")) or part == ".." for part in rest.split("/")):
+        return None
+    p = (d / rest).resolve()
+    return p if p.is_file() and p.is_relative_to(d.resolve()) else None
+
+
 def tweak_files(include_off: bool = False) -> list[tuple[str, Path]]:
     """Enabled tweak files as (served name, path), sorted by name so load order is predictable.
 
@@ -474,6 +489,15 @@ async def serve_tweak(flow: http.HTTPFlow, name: str) -> None:
     # are served too (only enabled tweaks load), so one tweak can import another's modules.
     from urllib.parse import unquote
     name = unquote(name)
+    if name.endswith(".html"):
+        # A page of its own: inline scripts and styles only, nothing from the network (so not even Amp's API).
+        page = tweak_page(name)
+        if page is None:
+            log.warning("amp-tweaks: refused %s", name)
+            return respond(flow, 404, "not a tweak page", "text/plain")
+        respond(flow, 200, page.read_bytes(), "text/html; charset=utf-8")
+        flow.response.headers["content-security-policy"] = PAGE_CSP
+        return
     path = next((p for n, p in tweak_files(include_off=True) if n == name), None)
     if path is None:
         log.warning("amp-tweaks: refused %s", name)

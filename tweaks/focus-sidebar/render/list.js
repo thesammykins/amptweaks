@@ -8,6 +8,11 @@ import { createItem } from "./rows.js";
 import { applyItem } from "./tree.js";
 import { S } from "../state.js";
 import { applyMode, filtersAreDefault, prefs } from "../store.js";
+import { applyCard } from "../views/card.js";
+import { sideviewSplit } from "../views/cards.js";
+import { drag, wireCards } from "../views/drag.js";
+import { chosen } from "../views/index.js";
+import { SV } from "../amp/sideview.js";
 
 // ---------- rendering: persistent keyed rows; FLIP only when the order changes ----------
 S.model = [];
@@ -90,11 +95,13 @@ export function renderBody(force) {
   syncHeader(root);
   root.querySelector("[data-toggle]").textContent = prefs.focus ? "All threads" : "Focus";
   if (!prefs.focus) return;
-  if (!force && swipe.active) { S.pending = true; return; }
+  if (!force && (swipe.active || drag.active)) { S.pending = true; return; }
 
   const cls = ampClasses();
-  const groups = group(S.model, prefs.mode);
-  const layout = groups.map(g => `${g.key}:${g.items.map(i => i.id).join(",")}`).join("|");
+  // The sideview that's on sits on top of the view (not while searching: then it's Amp's matches).
+  const { cards, rest } = S.searching ? { cards: [], rest: S.model } : sideviewSplit(S.model);
+  const groups = [...cards, ...group(rest, prefs.mode)];
+  const layout = groups.map(g => `${g.key}${g.card?.collapsed ? "-" : ""}:${g.items.map(i => i.id).join(",")}`).join("|");
   // Layout memory lives on the list element: if Amp re-renders and our container is recreated, it starts empty.
   let moved = layout !== list._layout;
   // Don't reorder rows under a moving mouse: patch in place now, reorder ~1.5s after the mouse settles.
@@ -129,11 +136,13 @@ export function renderBody(force) {
     }
     setText(section.querySelector("[data-heading-title]"), g.title);
     setText(section.querySelector("[data-count]"), String(g.items.length));
-    if (moved) list.insertBefore(section, anchor ? anchor.nextSibling : list.firstChild);
+    // Only moved when out of place: moving a section reloads any view frame in it.
+    const want = anchor ? anchor.nextElementSibling : list.firstElementChild;
+    if (moved && want !== section) list.insertBefore(section, want);
     anchor = section;
     seenSections.add(section);
 
-    let prev = section.firstElementChild;
+    let prev = g.card ? applyCard(section, g) : section.firstElementChild;
     for (const it of g.items) {
       let el = list.querySelector(`[data-amp-focus-item][data-thread-id="${CSS.escape(it.id)}"]`);
       const isNew = !el;
@@ -158,7 +167,7 @@ export function renderBody(force) {
   }
   const empty = root.querySelector("[data-amp-focus-empty]");
   setText(empty, S.searching ? "No matching threads" : "Nothing needs you");
-  empty.hidden = groups.length > 0 || (S.loading && !S.searching);
+  empty.hidden = groups.some(g => g.items.length || g.card?.viewOnly) || (S.loading && !S.searching);
   syncActive();
   if (focused && focused.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
   syncTabStops(list);
@@ -208,11 +217,13 @@ export function syncHeader(root) {
   root.dataset.density = prefs.display.density;
   root.dataset.fit = prefs.display.fit;
   root.querySelector("[data-amp-focus-header]").hidden = !prefs.focus;
-  if (header.dataset.cls !== cls.chip) {
-    header.dataset.cls = cls.chip;
+  const modes = Object.entries(MODES);
+  const sig = `${cls.chip}|${JSON.stringify(modes)}`;
+  if (header.dataset.cls !== sig) {
+    header.dataset.cls = sig;
     header.className = cls.tabs;
-    header.innerHTML = Object.entries(MODES).map(([m, labelText]) =>
-      `<button type="button" role="tab" data-mode="${m}" class="${esc(cls.chip)}"><span class="${esc(cls.chipFill)}" data-chip-fill></span><span class="relative" data-chip-label>${labelText}</span></button>`).join("");
+    header.innerHTML = modes.map(([m, labelText]) =>
+      `<button type="button" role="tab" data-mode="${m}" class="${esc(cls.chip)}"><span class="${esc(cls.chipFill)}" data-chip-fill></span><span class="relative" data-chip-label>${esc(labelText)}</span></button>`).join("");
   }
   header.hidden = !prefs.focus;
   header.querySelectorAll("[data-mode]").forEach(b => {
@@ -220,6 +231,24 @@ export function syncHeader(root) {
     if (b.dataset.active !== String(on)) b.dataset.active = String(on);
     b.setAttribute("aria-selected", String(on));
   });
+  syncSideviewChip(root.querySelector("[data-sideview-chip]"), cls);
+}
+
+// The sideview's chip, like Amp's: named after the sideview, filled while it's on. Hidden when you have none.
+function syncSideviewChip(chip, cls) {
+  const s = chosen();
+  chip.hidden = !prefs.focus || !s;
+  if (!s) return;
+  const sig = `${cls.chip}|${s.title}`;
+  if (chip.dataset.cls !== sig) {
+    chip.dataset.cls = sig;
+    chip.className = cls.chip;
+    chip.innerHTML = `<span class="${esc(cls.chipFill)}" data-chip-fill></span><span class="relative" data-chip-label>${esc(s.title)}</span>`;
+  }
+  const on = String(SV.on);
+  if (chip.dataset.active !== on) chip.dataset.active = on;
+  chip.setAttribute("aria-pressed", on);
+  chip.toggleAttribute("aria-busy", !!SV.switching);
 }
 
 export function ensureRoot() {
@@ -230,13 +259,14 @@ export function ensureRoot() {
   if (!root) {
     root = document.createElement("div");
     root.setAttribute("data-amp-focus-root", "");
-    root.innerHTML = `<div data-amp-focus-header><div data-amp-focus-modes role="tablist" aria-label="Group threads by"></div><button type="button" data-filter-btn aria-label="Filter threads" aria-haspopup="menu" aria-expanded="false"></button></div>
+    root.innerHTML = `<div data-amp-focus-header><div data-amp-focus-modes role="tablist" aria-label="Group threads by"></div><button type="button" data-sideview-chip aria-haspopup="menu" hidden></button><button type="button" data-filter-btn aria-label="Filter threads" aria-haspopup="menu" aria-expanded="false"></button></div>
       <div data-amp-focus-menu role="menu" aria-label="Filter threads" hidden></div>
       <div data-amp-focus-list></div>
       <div data-amp-focus-empty hidden>Nothing needs you</div>
       <div data-amp-focus-toast role="status" hidden></div>
       <div data-amp-focus-footer><button type="button" data-toggle></button></div>`;
     wireRoot(root);
+    wireCards(root);
     group.after(root);
   }
   return root;

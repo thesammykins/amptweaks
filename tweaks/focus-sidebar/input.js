@@ -8,6 +8,8 @@ import { recompute } from "./live.js";
 import { applyFilter, menuHTML, openMenu } from "./menu.js";
 import { isShown, recover, render, swipe } from "./render/list.js";
 import { setFinishedOpen, setSubOpen } from "./render/tree.js";
+import { toggleSideview } from "./views/index.js";
+import { onSideviewItem } from "./views/menu.js";
 import { S } from "./state.js";
 import { applyMode, prefs, saveIds, store } from "./store.js";
 
@@ -154,15 +156,18 @@ export function wireRoot(root) {
   let suppressUntil = 0; // a drag/long-press must not also click; expires so it can't eat the next real tap
   root.addEventListener("click", e => {
     if (performance.now() < suppressUntil) { e.preventDefault(); return; }
-    if (e.target.closest("[data-filter-btn]")) return openMenu(root, root.querySelector("[data-amp-focus-menu]").hidden);
+    const menu = root.querySelector("[data-amp-focus-menu]");
+    if (e.target.closest("[data-filter-btn]")) return openMenu(root, menu.hidden || menu.dataset.kind !== "filters");
     const fItem = e.target.closest("[data-amp-focus-menu] [data-f]");
     if (fItem) {
       const key = fItem.dataset.f;
+      if (key.startsWith("sv:")) { onSideviewItem(key); openMenu(root, false); return recompute(true); }
       if (key === "archive-done") { openMenu(root, false); return archiveAllDone(); }
       applyFilter(key);
       root.querySelector("[data-amp-focus-menu]").innerHTML = menuHTML();
       return;
     }
+    if (e.target.closest("[data-sideview-chip]")) { openMenu(root, false); return toggleSideview(); }
     const modeBtn = e.target.closest("[data-mode]");
     if (modeBtn) {
       prefs.mode = modeBtn.dataset.mode;
@@ -246,6 +251,8 @@ export function wireRoot(root) {
   });
 
   root.addEventListener("contextmenu", e => {
+    // Like Amp's chip: its right-click menu picks a sideview.
+    if (e.target.closest("[data-sideview-chip]")) { e.preventDefault(); const menu = root.querySelector("[data-amp-focus-menu]"); openMenu(root, menu.hidden || menu.dataset.kind !== "sideview", "sideview"); return; }
     const holder = e.target.closest("[data-thread-id]");
     if (!holder) return;
     e.preventDefault();

@@ -57,6 +57,4 @@ export const AGES = [[1, "Last 24 hours"], [7, "Last 7 days"], [14, "Last 14 day
 
 export const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
-export const VIEW_LEAD = { status: ["kinds", "age", "projects"], project: ["projects", "kinds", "age"], day: ["age", "kinds", "projects"] };
-
 export const DETAILS = { context: "What it needs", tree: "Repo and branch", model: "Model", time: "Time", badge: "State badge", family: "Sub-thread summary" };

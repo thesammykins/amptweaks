@@ -12,6 +12,8 @@ const KNOWN = {
   markThreadUnreadCommand: "145jw2",
   setThreadParentCommand: "145jw2",
   createProjectThread: "3abror",
+  readSidebarPrograms: "1m2bsu0",
+  selectSidebarProgram: "1m2bsu0",
 };
 const KEY = "amp-tweaks:focus.remoteIds";
 const ids = { ...KNOWN, ...JSON.parse(localStorage.getItem(KEY) || "{}") };

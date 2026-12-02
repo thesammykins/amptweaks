@@ -1,7 +1,9 @@
 // A stand-in for Amp's sidebar, filled with made-up threads, that runs the real focus sidebar on top.
-// Serve tweaks/focus-sidebar and open /_demo/ (?tweak=off shows Amp's own list, ?mode=project|day picks the view).
+// Serve tweaks/focus-sidebar and open /_demo/ (?tweak=off shows Amp's own list, ?mode=project|day picks the view,
+// ?sideview turns the Today sideview on).
 // _demo/shoot.mjs uses it to make the README screenshots, so nothing personal ever ends up in them.
 import { flatten, unflatten } from "../amp/remote.js";
+import { installSideviews } from "./sideviews.js";
 import { SPACES, THREADS } from "./threads.js";
 
 const params = new URLSearchParams(location.search);
@@ -114,6 +116,14 @@ const REMOTE = {
   markThreadsReadCommand: a => { a.threadIDs.forEach(id => setUnread(id, false)); return { updatedThreadIDs: a.threadIDs }; },
   markThreadUnreadCommand: a => { setUnread(a.threadID, true); return {}; },
 };
+// What a sideview sees of each top-level thread.
+const SIDEVIEW_STATE = { working: "working", stalled: "working", approve: "approve", asking: "asking", error: "error" };
+Object.assign(REMOTE, installSideviews({
+  on: params.has("sideview"),
+  threads: THREADS.map(t => ({ id: t.id, title: t.title, state: SIDEVIEW_STATE[t.state] ?? "idle", unread: unreadStates.has(t.state),
+    status: t.status ?? "", lastActiveAt: iso(t.ago), threads: [] })),
+}));
+
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input.url, location.href);

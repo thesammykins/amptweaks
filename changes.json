@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-03-sideviews",
+    "date": "2026-12-03",
+    "title": "Your sideviews in every view",
+    "body": "The focus sidebar shows your Amp sideview on top of Status, Project or Day, with its controls working in place. Its chip turns it on or off, and right-clicking it opens Amp's own sideview menu, including Manage Sideviews…. Drag its sections into your own order and fold them.",
+    "tweak": "focus-sidebar"
+  },
+  {
     "id": "2026-12-03-spin-off",
     "date": "2026-12-03",
     "title": "Spin off a thread from what you select",

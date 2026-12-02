@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- One sideview view (a control or stat) in the focus sidebar. views/frames.js frames this page sandboxed (no origin,
+     and the proxy serves it with no network), sends the view's template once, then the threads, state and Jev answers
+     from the sideview's amp-tweaks bridge. The view gets the same `sidebar` functions Amp gives it. -->
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font: var(--text-xs, 0.75rem)/1.4 var(--font, system-ui); color: var(--fg); overflow: hidden; }
+  #root { padding: 1px 0; }
+  .ui-row { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
+  .ui-label { color: var(--muted); font-size: var(--text-xs, 0.75rem); min-height: 1.1em; }
+  .ui-label[aria-busy="true"] { animation: busy 1.4s ease-in-out infinite; }
+  @keyframes busy { 50% { opacity: 0.45; } }
+  .ui-btn { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.5rem; padding: 0 0.5rem; border: 1px solid transparent;
+    border-radius: var(--radius-sm, 0.25rem); background: transparent; color: var(--muted); font: inherit; cursor: pointer;
+    text-decoration: none; white-space: nowrap; }
+  .ui-btn:hover { background: var(--accent); color: var(--fg); }
+  .ui-btn[aria-pressed="true"] { background: var(--accent); color: var(--fg); }
+  .ui-btn.outline { border-color: var(--border); }
+  .ui-btn.primary { background: var(--primary); color: var(--primary-fg); }
+  .ui-btn:focus-visible, select:focus-visible, input:focus-visible { outline: 1px solid var(--ring); outline-offset: 1px; }
+  select, input[type="search"] { height: 1.5rem; max-width: 100%; box-sizing: border-box; padding: 0 0.375rem; border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 0.25rem); background: transparent; color: var(--fg); font: inherit; }
+  input[type="search"] { width: 100%; }
+  .ui-range { width: 100%; accent-color: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { .ui-label[aria-busy="true"] { animation: none; } }
+</style>
+<script>
+(() => {
+  let data = { threads: [], state: {}, answers: {} };
+  let html = "";
+  let ready = false;
+  const listeners = [];
+  const send = msg => parent.postMessage(msg, "*");
+
+  // Amp's rule: a listener runs once at a time; a change while it runs starts one more run with the latest data.
+  const deliver = entry => {
+    if (entry.running) { entry.again = true; return; }
+    entry.running = true;
+    Promise.resolve().then(() => entry.listener(data.threads, data.state)).catch(e => console.error(e)).then(() => {
+      entry.running = false;
+      if (entry.again) { entry.again = false; deliver(entry); }
+    });
+  };
+
+  // Jev runs in the sideview's program (through its bridge), which shares each answer it gets. A question the program
+  // asked already is answered at once; a new one is sent there, and answered when its answers come back.
+  const waiting = [];
+  const idsOf = list => (Array.isArray(list) ? list : []).map(t => (typeof t === "string" ? t : t && t.id)).filter(Boolean);
+  const pick = (ids, key) => {
+    const answers = data.answers[key] || {};
+    return Object.fromEntries(ids.filter(id => id in answers).map(id => [id, answers[id]]));
+  };
+  const jev = (list, ask) => {
+    const ids = idsOf(list);
+    const key = JSON.stringify(ask);
+    if (!ids.length || ids.every(id => id in (data.answers[key] || {}))) return Promise.resolve(pick(ids, key));
+    send({ ampTweaksJev: { ids, ask } });
+    return new Promise(resolve => {
+      const w = { ids, key, resolve };
+      waiting.push(w);
+      setTimeout(() => settle(w), 60000);
+    });
+  };
+  const settle = w => { const i = waiting.indexOf(w); if (i >= 0) { waiting.splice(i, 1); w.resolve(pick(w.ids, w.key)); } };
+
+  window.sidebar = Object.freeze({
+    onUpdate(listener) { const entry = { listener, running: false, again: false }; listeners.push(entry); if (ready) deliver(entry); },
+    setState(patch) { send({ ampTweaksSetState: patch }); return Promise.resolve({}); },
+    jev,
+    layout() {},
+  });
+
+  // The view's markup, then its scripts in order (scripts set with innerHTML don't run on their own).
+  function mount(markup) {
+    const root = document.getElementById("root");
+    root.innerHTML = markup;
+    for (const old of root.querySelectorAll("script")) {
+      const s = document.createElement("script");
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    }
+  }
+
+  // A link opens only when its whole address is written in the view, as in Amp.
+  addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    e.preventDefault();
+    const href = a.getAttribute("href");
+    if (/^https?:\/\//.test(href) && html.includes(href)) send({ ampTweaksOpen: href });
+  });
+
+  addEventListener("message", e => {
+    if (e.source !== parent) return;
+    const m = e.data || {};
+    if (m.ampTweaksTheme) for (const [k, v] of Object.entries(m.ampTweaksTheme)) document.documentElement.style.setProperty(k, v);
+    if (m.ampTweaksView && !html) { html = m.ampTweaksView; mount(html); }
+    if (m.ampTweaksData) {
+      data = m.ampTweaksData;
+      ready = true;
+      waiting.filter(w => w.key in data.answers).forEach(settle);
+      listeners.forEach(deliver);
+    }
+  });
+
+  addEventListener("DOMContentLoaded", () => {
+    const root = document.getElementById("root");
+    new ResizeObserver(() => send({ ampTweaksHeight: Math.ceil(root.getBoundingClientRect().height) })).observe(root);
+    send({ ampTweaksReady: true });
+  });
+})();
+</script>
+</head>
+<body><div id="root"></div></body>
+</html>

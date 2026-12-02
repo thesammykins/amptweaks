@@ -29,6 +29,16 @@ Archiving a parent archives its sub-threads too, and Undo puts back exactly what
 
 Turn it off with `amp-tweaks tweaks disable focus-sidebar`.
 
+## Sideviews
+
+Your Amp sideviews work in every view, as they do in Amp. The chip at the right of the header is named after your sideview: click it to turn the sideview on or off, and right-click it for Amp's own menu (pick another sideview, or Manage Sideviews… to make and change them). When it's on, its controls and sections sit on top of Status, Project or Day, and that view's own groups follow with every thread the sideview doesn't show. Drag a section by the pill on top (or ⌥↑ / ⌥↓) to reorder it, and click its heading to fold it. Amp's own chip and ⌃. R stay in step.
+
+| A sideview on Status | Its menu |
+| --- | --- |
+| <img src="images/sideview.png" width="360" alt="The Today sideview on top of Status: its range control, then On you, Running and Today"> | <img src="images/sideview-menu.png" width="360" alt="Amp's sideview menu under the chip"> |
+
+A sideview's controls need the amp-tweaks bridge: paste [`views/bridge.js`](views/bridge.js) at the top of the sideview's program `<script>`. Without it the sections still show, but the controls can't change anything from here.
+
 ## Working on it
 
 `_demo/` runs this tweak against a stand-in for Amp's sidebar with made-up threads, so you can try a change without the live app. Serve this folder (`python3 -m http.server`) and open `/_demo/` (`?tweak=off` for Amp's own list, `?mode=project` or `?mode=day`). `node _demo/shoot.mjs [name…]` re-renders the screenshots above.

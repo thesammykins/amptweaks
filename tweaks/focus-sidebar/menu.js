@@ -3,6 +3,7 @@ import { doneEntries } from "./actions.js";
 import { CHECK, DETAILS, KIND_LABEL, MENU_KEY, MODES } from "./config.js";
 import { recompute } from "./live.js";
 import { esc } from "./render/dom-util.js";
+import { sideviewMenuHTML } from "./views/menu.js";
 import { S } from "./state.js";
 import { F, filtersAreDefault, freshFilters, prefs, store } from "./store.js";
 
@@ -57,18 +58,22 @@ export function applyFilter(key) {
   recompute(true);
 }
 
-export function openMenu(root, open) {
+/** Opens or closes the popover: the filter menu, or (kind "sideview") the sideview chip's menu. */
+export function openMenu(root, open, kind = "filters") {
   const menu = root.querySelector("[data-amp-focus-menu]");
   const btn = root.querySelector("[data-filter-btn]");
   if (open) {
     menu.className = S.menuCls?.menu ?? "";
-    menu.innerHTML = menuHTML();
+    menu.dataset.kind = kind;
+    menu.setAttribute("aria-label", kind === "sideview" ? "Sideviews" : "Filter threads");
+    menu.innerHTML = kind === "sideview" ? sideviewMenuHTML() : menuHTML();
     menu.hidden = false;
     requestAnimationFrame(() => menu.setAttribute("data-show", ""));
   } else {
     menu.removeAttribute("data-show");
     setTimeout(() => { if (!menu.hasAttribute("data-show")) menu.hidden = true; }, 160);
   }
-  btn.setAttribute("aria-expanded", String(open));
-  btn.dataset.active = String(open);
+  const filters = open && kind === "filters";
+  btn.setAttribute("aria-expanded", String(filters));
+  btn.dataset.active = String(filters);
 }

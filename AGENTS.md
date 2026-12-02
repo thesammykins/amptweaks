@@ -13,6 +13,7 @@ Tweaks run inside Amp's web client (SvelteKit, Tailwind) loaded through a local 
 - To start a thread or nest one under another, use `tweaks/spin-off/amp.js` (Amp's `createProjectThread` and `setThreadParentCommand`). It starts a thread where another one runs. A runner only starts threads in folders it serves, so leaving out the folder or naming a subfolder gets a 500.
 - Fail open. If a tweak can't find what it needs, leave Amp's UI visible.
 - A tweak can import another tweak's modules by relative path (`../focus-sidebar/amp/nav.js`). Every tweak folder's files are served, on or off, and only enabled tweaks load.
+- A tweak's `.html` files are served (never injected) with a CSP that allows only inline scripts and styles, so a page framed `sandbox="allow-scripts"` runs with no origin and no network. The focus sidebar draws sideview controls this way.
 - Amp can frame itself for the thread split (the proxy relaxes `frame-ancestors` and `X-Frame-Options` for same-origin frames only). Inside a frame only tweaks whose `tweak.json` has `"frames": true` load, and `<html>` has `data-amp-tweaks-frame`.
 - Give a tweak a `tweak.json`: `title`, `summary`, optional `options` (`{key: {label, choices: [[value, label]…], default}}`, shown in the Tweaks menu and saved to `~/.amp-tweaks/settings.json`; read them from `/__amp-tweaks/settings.json` and listen for the `amp-tweaks:settings` event), and `needs` (`"amp"` if it only uses Amp's web app and its API, `"this-mac"` if it needs the proxy's actions or the `amp` CLI, with `why`). The Tweaks menu groups and labels tweaks by it.
 - Add a line to `changes.json` (newest first) when a tweak is added or changes in a way people would notice. It shows in the Tweaks menu's What's new.
@@ -48,6 +49,11 @@ Each file owns one job, so a change usually touches one file. Shared mutable sta
 | Refresh timing, Amp change detection | `live.js` |
 | Saved prefs and caches | `store.js` |
 | Thread data from the proxy and Amp's API | `data.js` |
+| Amp's sideviews: the list, turning one on or off and Amp's chip menu (through its chip's own items), the layout and the bridge's messages | `amp/sideview.js` |
+| The sideview on top of every view: its layout as cards, their order and folds, the threads left for the view | `views/cards.js`, `views/card.js` |
+| The sideview chip's menu | `views/menu.js` |
+| A sideview's controls, each in a sandboxed `views/frame.html` | `views/frames.js`, `views/frame.html` |
+| The bridge a sideview pastes into its program | `views/bridge.js` |
 | Look and feel | `focus-sidebar.css` |
 
 ## Demo pages and screenshots

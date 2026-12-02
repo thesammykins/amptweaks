@@ -17,6 +17,10 @@ const SHOTS = {
   hover: { query: "mode=project&expand=", hover: '[data-thread-id="T-csv"] > [data-amp-focus-row]', clip: '[data-amp-focus-group]:has([data-thread-id="T-csv"])' },
   // The whole menu, without its scroll cap, over the top of the sidebar.
   menu: { click: "[data-filter-btn]", style: "[data-amp-focus-menu] { max-height: none !important; }", clip: "[data-amp-focus-menu]", fullWidth: true },
+  // A sideview on top of Status, and its chip's right-click menu. A control's frame is ready once it has a height.
+  sideview: { query: "sideview&expand=", ready: `parseInt(document.querySelector("[data-view-frame]")?.style.height) > 0` },
+  "sideview-menu": { query: "sideview&expand=", ready: `parseInt(document.querySelector("[data-view-frame]")?.style.height) > 0`,
+    act: `document.querySelector("[data-sideview-chip]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`, clip: "[data-amp-focus-menu]", fullWidth: true },
 };
 
 const { page, origin, errors, evaluate, rect, mouse, waitFor, still, close } = await openChrome({ root: ROOT, width: 360, height: 800 });
@@ -32,7 +36,9 @@ try {
     await page("Page.navigate", { url: `${BASE}?${shot.query ?? ""}` });
     await waitFor(`document.documentElement.hasAttribute("data-demo-ready")`, "the demo page");
     if (!shot.query?.includes("tweak=off")) await waitFor(`document.querySelectorAll("[data-amp-focus-row]").length > 3`, "the focus sidebar to render");
+    if (shot.ready) await waitFor(shot.ready, `${name} to be ready`);
     await sleep(1200); // fetches settle, entry animations finish
+    if (shot.act) { await evaluate(shot.act); await sleep(500); }
     if (shot.style) await evaluate(`document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${shot.style}</style>`)})`);
     if (shot.hover) {
       const r = await rect(shot.hover);

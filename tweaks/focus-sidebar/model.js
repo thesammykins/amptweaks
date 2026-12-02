@@ -199,11 +199,13 @@ export function group(list, mode) {
   return out.sort((a, b) => a.order - b.order || (mode === "day" ? 0 : byUrgency(a.items[0], b.items[0])) || a.title.localeCompare(b.title));
 }
 
-export function searchItems() {
-  return [...S.rows].map(([id, row]) => {
-    const d0 = cache.get(id)?.d;
-    const c = classify(d0, row) ?? quiet(d0, row);
-    return { id, d: d0 ?? { title: row.title || "Thread" }, href: row.href, inAmp: true, space: row.space, spaceColor: row.spaceColor, pinned: row.pinned,
-      ...c, children: [], lead: c.kind, leadSince: c.since, finished: 0, total: 0 };
-  });
+export const searchItems = () => [...S.rows.keys()].map(looseItem);
+
+// One of Amp's rows as a thread with no family, whatever its state: a search result, or an idle thread in a view.
+export function looseItem(id) {
+  const row = S.rows.get(id);
+  const d0 = cache.get(id)?.d;
+  const c = classify(d0, row) ?? quiet(d0, row);
+  return { id, d: d0 ?? { title: row.title || "Thread" }, href: row.href, inAmp: true, space: row.space, spaceColor: row.spaceColor, pinned: row.pinned,
+    ...c, children: [], lead: c.kind, leadSince: c.since, finished: 0, total: 0 };
 }

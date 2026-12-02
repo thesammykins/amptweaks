@@ -10,6 +10,7 @@ import { onRowKey } from "./input.js";
 import { learnMenuClasses, openMenu } from "./menu.js";
 import { ago, buildItems, searchItems } from "./model.js";
 import { setText } from "./render/dom-util.js";
+import { startViews } from "./views/index.js";
 import { perf, render, syncActive } from "./render/list.js";
 import { S } from "./state.js";
 import { applyMode, cache, prefs, saveCache, store } from "./store.js";
@@ -187,9 +188,10 @@ export function start() {
   // Document-level listeners: bound once.
   document.addEventListener("pointerdown", e => {
     const menu = document.querySelector("[data-amp-focus-menu]");
-    if (menu && !menu.hidden && !e.target.closest("[data-amp-focus-menu], [data-filter-btn]")) openMenu(menu.closest("[data-amp-focus-root]"), false);
+    if (menu && !menu.hidden && !e.target.closest('[data-amp-focus-menu], [data-filter-btn], [data-sideview-chip]')) openMenu(menu.closest("[data-amp-focus-root]"), false);
   }, true);
   document.addEventListener("keydown", onRowKey, true);
+  startViews(() => recompute(true));
   document.addEventListener("keydown", e => {
     const menu = document.querySelector("[data-amp-focus-menu]");
     if (e.key === "Escape" && menu && !menu.hidden) { e.stopPropagation(); openMenu(menu.closest("[data-amp-focus-root]"), false); return; }
