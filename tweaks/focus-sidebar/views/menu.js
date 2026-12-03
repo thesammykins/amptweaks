@@ -1,4 +1,4 @@
-// The sideview chip's menu: Amp's own menu for its sideview chip (turn on or off, pick a sideview, Manage
+// A sideview pill's menu: Amp's own menu for its sideview chip (turn on or off, pick a sideview, Manage
 // Sideviews…), drawn in the filter menu's popover (data-f items). Without Amp's chip, just your sideviews.
 import { SV, ampSideviewMenu, chooseSideview, runAmpSideviewItem } from "../amp/sideview.js";
 import { CHECK } from "../config.js";

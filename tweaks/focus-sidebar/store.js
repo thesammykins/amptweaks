@@ -25,7 +25,7 @@ export const prefs = {
   subCollapsed: new Set(store.get("focus.subCollapsed", [])), // sub-threads whose own sub-threads are folded away
 };
 
-// Filters are per view: each of Status / Project / Day keeps its own.
+// Filters are per grouping: each of Status / Project / Day keeps its own.
 export const BASE_FILTERS = { kinds: { approve: true, asking: true, failed: true, stalled: true, review: true, working: true }, scope: "mine", age: 14, hidden: [], nest: true };
 
 export const DEFAULT_FILTERS = { status: BASE_FILTERS, project: BASE_FILTERS, day: { ...BASE_FILTERS, age: 7 } };

@@ -188,7 +188,7 @@ export function start() {
   // Document-level listeners: bound once.
   document.addEventListener("pointerdown", e => {
     const menu = document.querySelector("[data-amp-focus-menu]");
-    if (menu && !menu.hidden && !e.target.closest('[data-amp-focus-menu], [data-filter-btn], [data-sideview-chip]')) openMenu(menu.closest("[data-amp-focus-root]"), false);
+    if (menu && !menu.hidden && !e.target.closest('[data-amp-focus-menu], [data-filter-btn], [data-sidebar-pill]')) openMenu(menu.closest("[data-amp-focus-root]"), false);
   }, true);
   document.addEventListener("keydown", onRowKey, true);
   startViews(() => recompute(true));

@@ -15,6 +15,7 @@ export const STALL_MS = 10 * 60_000;
 
 export const RECENT_MS = 14 * 864e5;
 
+// How the threads are grouped (prefs.mode): a choice in the filter menu. Each grouping keeps its own filters.
 export const MODES = { status: "Status", project: "Project", day: "Day" };
 
 export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";

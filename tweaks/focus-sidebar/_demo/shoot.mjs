@@ -17,10 +17,10 @@ const SHOTS = {
   hover: { query: "mode=project&expand=", hover: '[data-thread-id="T-csv"] > [data-amp-focus-row]', clip: '[data-amp-focus-group]:has([data-thread-id="T-csv"])' },
   // The whole menu, without its scroll cap, over the top of the sidebar.
   menu: { click: "[data-filter-btn]", style: "[data-amp-focus-menu] { max-height: none !important; }", clip: "[data-amp-focus-menu]", fullWidth: true },
-  // A sideview on top of Status, and its chip's right-click menu. A control's frame is ready once it has a height.
+  // A sideview's pill on, and its right-click menu (Amp's own). A control's frame is ready once it has a height.
   sideview: { query: "sideview&expand=", ready: `parseInt(document.querySelector("[data-view-frame]")?.style.height) > 0` },
   "sideview-menu": { query: "sideview&expand=", ready: `parseInt(document.querySelector("[data-view-frame]")?.style.height) > 0`,
-    act: `document.querySelector("[data-sideview-chip]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`, clip: "[data-amp-focus-menu]", fullWidth: true },
+    act: `document.querySelector('[data-sidebar-pill^="sv:"][data-active="true"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`, clip: "[data-amp-focus-menu]", fullWidth: true },
 };
 
 const { page, origin, errors, evaluate, rect, mouse, waitFor, still, close } = await openChrome({ root: ROOT, width: 360, height: 800 });

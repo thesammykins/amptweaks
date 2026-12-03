@@ -1,6 +1,6 @@
 // The list: sections, keyed items, FLIP moves, fail-open rendering, the header and root container.
 import { ampClasses } from "../amp/dom.js";
-import { EASE, MODES, TAG, reduceMotion } from "../config.js";
+import { EASE, TAG, reduceMotion } from "../config.js";
 import { wireRoot } from "../input.js";
 import { group } from "../model.js";
 import { esc, setText } from "./dom-util.js";
@@ -11,7 +11,6 @@ import { applyMode, filtersAreDefault, prefs } from "../store.js";
 import { applyCard } from "../views/card.js";
 import { sideviewSplit } from "../views/cards.js";
 import { drag, wireCards } from "../views/drag.js";
-import { chosen } from "../views/index.js";
 import { SV } from "../amp/sideview.js";
 
 // ---------- rendering: persistent keyed rows; FLIP only when the order changes ----------
@@ -217,38 +216,24 @@ export function syncHeader(root) {
   root.dataset.density = prefs.display.density;
   root.dataset.fit = prefs.display.fit;
   root.querySelector("[data-amp-focus-header]").hidden = !prefs.focus;
-  const modes = Object.entries(MODES);
-  const sig = `${cls.chip}|${JSON.stringify(modes)}`;
+  // The pills are variants of the sidebar: Focus (the focus sidebar on its own), then each of your Amp sideviews,
+  // the one that's on filled. Amp has one sideview on at a time, so they pick like tabs.
+  const pills = [["focus", "Focus"], ...(SV.list ?? []).map(s => [`sv:${s.id}`, s.title])];
+  const sig = `${cls.chip}|${JSON.stringify(pills)}`;
   if (header.dataset.cls !== sig) {
     header.dataset.cls = sig;
     header.className = cls.tabs;
-    header.innerHTML = modes.map(([m, labelText]) =>
-      `<button type="button" role="tab" data-mode="${m}" class="${esc(cls.chip)}"><span class="${esc(cls.chipFill)}" data-chip-fill></span><span class="relative" data-chip-label>${esc(labelText)}</span></button>`).join("");
+    header.innerHTML = pills.map(([p, labelText]) =>
+      `<button type="button" role="tab" data-sidebar-pill="${esc(p)}" class="${esc(cls.chip)}"><span class="${esc(cls.chipFill)}" data-chip-fill></span><span class="relative" data-chip-label>${esc(labelText)}</span></button>`).join("");
   }
   header.hidden = !prefs.focus;
-  header.querySelectorAll("[data-mode]").forEach(b => {
-    const on = b.dataset.mode === prefs.mode;
+  const current = SV.on && SV.selected ? `sv:${SV.selected}` : "focus";
+  header.querySelectorAll("[data-sidebar-pill]").forEach(b => {
+    const on = b.dataset.sidebarPill === current;
     if (b.dataset.active !== String(on)) b.dataset.active = String(on);
     b.setAttribute("aria-selected", String(on));
+    b.toggleAttribute("aria-busy", on && !!SV.switching);
   });
-  syncSideviewChip(root.querySelector("[data-sideview-chip]"), cls);
-}
-
-// The sideview's chip, like Amp's: named after the sideview, filled while it's on. Hidden when you have none.
-function syncSideviewChip(chip, cls) {
-  const s = chosen();
-  chip.hidden = !prefs.focus || !s;
-  if (!s) return;
-  const sig = `${cls.chip}|${s.title}`;
-  if (chip.dataset.cls !== sig) {
-    chip.dataset.cls = sig;
-    chip.className = cls.chip;
-    chip.innerHTML = `<span class="${esc(cls.chipFill)}" data-chip-fill></span><span class="relative" data-chip-label>${esc(s.title)}</span>`;
-  }
-  const on = String(SV.on);
-  if (chip.dataset.active !== on) chip.dataset.active = on;
-  chip.setAttribute("aria-pressed", on);
-  chip.toggleAttribute("aria-busy", !!SV.switching);
 }
 
 export function ensureRoot() {
@@ -259,7 +244,7 @@ export function ensureRoot() {
   if (!root) {
     root = document.createElement("div");
     root.setAttribute("data-amp-focus-root", "");
-    root.innerHTML = `<div data-amp-focus-header><div data-amp-focus-modes role="tablist" aria-label="Group threads by"></div><button type="button" data-sideview-chip aria-haspopup="menu" hidden></button><button type="button" data-filter-btn aria-label="Filter threads" aria-haspopup="menu" aria-expanded="false"></button></div>
+    root.innerHTML = `<div data-amp-focus-header><div data-amp-focus-modes role="tablist" aria-label="Sidebar"></div><button type="button" data-filter-btn aria-label="Filter threads" aria-haspopup="menu" aria-expanded="false"></button></div>
       <div data-amp-focus-menu role="menu" aria-label="Filter threads" hidden></div>
       <div data-amp-focus-list></div>
       <div data-amp-focus-empty hidden>Nothing needs you</div>

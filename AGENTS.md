@@ -51,14 +51,14 @@ Each file owns one job, so a change usually touches one file. Shared mutable sta
 | Thread data from the proxy and Amp's API | `data.js` |
 | Amp's sideviews: the list, turning one on or off and Amp's chip menu (through its chip's own items), the layout and the bridge's messages | `amp/sideview.js` |
 | The sideview on top of every view: its layout as cards, their order and folds, the threads left for the view | `views/cards.js`, `views/card.js` |
-| The sideview chip's menu | `views/menu.js` |
+| A sideview pill's menu (Amp's own) | `views/menu.js` |
 | A sideview's controls, each in a sandboxed `views/frame.html` | `views/frames.js`, `views/frame.html` |
 | The bridge a sideview pastes into its program | `views/bridge.js` |
 | Look and feel | `focus-sidebar.css` |
 
 ## Demo pages and screenshots
 
-`tweaks/focus-sidebar/_demo/` is a stand-in for Amp's sidebar with made-up threads (`threads.js`) that runs the real focus sidebar code, so you can try a change without the live app. Serve `tweaks/focus-sidebar` (`python3 -m http.server`) and open `/_demo/` (`?tweak=off` for Amp's own list, `?mode=project` or `?mode=day`). `node tweaks/focus-sidebar/_demo/shoot.mjs [name…]` re-renders the screenshots in `tweaks/focus-sidebar/images/` for the tweak's README. The `_` prefix keeps the loader from injecting the demo into Amp. `tweaks/_thread-demo/` does the same for Amp's thread pane and rail and runs the thread tweaks (`?tweaks=quick-replies,thread-outline`, or `?tweaks=off`). Serve the repo root and open `/tweaks/_thread-demo/`. `node tweaks/_thread-demo/shoot.mjs [tweak/shot…]` writes each tweak's `images/`, including GIFs of the animations. Both shooters share `tweaks/_shoot/chrome.mjs`. Never screenshot the live app for a README: it shows real threads.
+`tweaks/focus-sidebar/_demo/` is a stand-in for Amp's sidebar with made-up threads (`threads.js`) that runs the real focus sidebar code, so you can try a change without the live app. Serve `tweaks/focus-sidebar` (`python3 -m http.server`) and open `/_demo/` (`?tweak=off` for Amp's own list, `?mode=project` or `?mode=day` for the grouping, `?sideview` for a sideview). `node tweaks/focus-sidebar/_demo/shoot.mjs [name…]` re-renders the screenshots in `tweaks/focus-sidebar/images/` for the tweak's README. The `_` prefix keeps the loader from injecting the demo into Amp. `tweaks/_thread-demo/` does the same for Amp's thread pane and rail and runs the thread tweaks (`?tweaks=quick-replies,thread-outline`, or `?tweaks=off`). Serve the repo root and open `/tweaks/_thread-demo/`. `node tweaks/_thread-demo/shoot.mjs [tweak/shot…]` writes each tweak's `images/`, including GIFs of the animations. Both shooters share `tweaks/_shoot/chrome.mjs`. Never screenshot the live app for a README: it shows real threads.
 
 ## Useful endpoints
 

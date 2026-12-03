@@ -8,7 +8,7 @@ import { recompute } from "./live.js";
 import { applyFilter, menuHTML, openMenu } from "./menu.js";
 import { isShown, recover, render, swipe } from "./render/list.js";
 import { setFinishedOpen, setSubOpen } from "./render/tree.js";
-import { toggleSideview } from "./views/index.js";
+import { chooseSideview, sideviewOff } from "./amp/sideview.js";
 import { onSideviewItem } from "./views/menu.js";
 import { S } from "./state.js";
 import { applyMode, prefs, saveIds, store } from "./store.js";
@@ -167,13 +167,11 @@ export function wireRoot(root) {
       root.querySelector("[data-amp-focus-menu]").innerHTML = menuHTML();
       return;
     }
-    if (e.target.closest("[data-sideview-chip]")) { openMenu(root, false); return toggleSideview(); }
-    const modeBtn = e.target.closest("[data-mode]");
-    if (modeBtn) {
-      prefs.mode = modeBtn.dataset.mode;
-      store.set("focus.mode", prefs.mode);
-      if (!root.querySelector("[data-amp-focus-menu]").hidden) root.querySelector("[data-amp-focus-menu]").innerHTML = menuHTML();
-      return recompute(true);
+    const pill = e.target.closest("[data-sidebar-pill]");
+    if (pill) {
+      openMenu(root, false);
+      const p = pill.dataset.sidebarPill;
+      return p === "focus" ? sideviewOff() : chooseSideview(p.slice(3));
     }
     if (e.target.closest("[data-toggle]")) {
       prefs.focus = !prefs.focus;
@@ -251,8 +249,8 @@ export function wireRoot(root) {
   });
 
   root.addEventListener("contextmenu", e => {
-    // Like Amp's chip: its right-click menu picks a sideview.
-    if (e.target.closest("[data-sideview-chip]")) { e.preventDefault(); const menu = root.querySelector("[data-amp-focus-menu]"); openMenu(root, menu.hidden || menu.dataset.kind !== "sideview", "sideview"); return; }
+    // A sideview's pill has Amp's own sideview menu (Manage Sideviews… included), like Amp's chip.
+    if (e.target.closest('[data-sidebar-pill^="sv:"]')) { e.preventDefault(); const menu = root.querySelector("[data-amp-focus-menu]"); openMenu(root, menu.hidden || menu.dataset.kind !== "sideview", "sideview"); return; }
     const holder = e.target.closest("[data-thread-id]");
     if (!holder) return;
     e.preventDefault();

@@ -38,7 +38,7 @@ export function menuHTML() {
     + `<div data-seg-row><span>Density</span>${seg([["comfortable", "Comfortable"], ["compact", "Compact"]], prefs.display.density, "density:")}</div>`
     + `<div data-seg-row><span>When narrow</span>${seg([["fade", "Fade details"], ["all", "Wrap"]], prefs.display.fit, "fit:")}</div>`);
   const footer = `<div data-menu-footer>${action("archive-done", "Archive all done", doneCount ? String(doneCount) : "")}</div>`;
-  return `<div data-menu-top><span data-menu-title>${esc(MODES[prefs.mode])} view</span>${filtersAreDefault() ? "" : `<button type="button" data-f="reset" data-menu-reset>Reset</button>`}</div>`
+  return `<div data-menu-top>${seg(Object.entries(MODES), prefs.mode, "group:")}${filtersAreDefault() ? "" : `<button type="button" data-f="reset" data-menu-reset>Reset</button>`}</div>`
     + `<div data-menu-body>${[...lead, threads].join("")}${details}</div>` + footer;
 }
 
@@ -53,6 +53,7 @@ export function applyFilter(key) {
   else if (key.startsWith("age:")) f.age = Number(key.slice(4));
   else if (key.startsWith("repo:")) { const r = key.slice(5); f.hidden = f.hidden.includes(r) ? f.hidden.filter(x => x !== r) : [...f.hidden, r]; }
   else if (key === "reset") prefs.filtersByView[prefs.mode] = freshFilters(prefs.mode);
+  else if (key.startsWith("group:") && MODES[key.slice(6)]) { prefs.mode = key.slice(6); store.set("focus.mode", prefs.mode); }
   store.set("focus.filtersByView", prefs.filtersByView);
   store.set("focus.display", prefs.display);
   recompute(true);

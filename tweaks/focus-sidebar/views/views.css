@@ -1,9 +1,7 @@
-/* The sideview on top of every view: cards (its controls and lists) you drag by their grip pill; a list folds from its heading. */
+/* A sideview's pill: cards (its controls and lists) you drag by their grip pill; a list folds from its heading. */
 
-/* The sideview chip, named after the sideview; it looks like the view chips beside it. */
-[data-sideview-chip] { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 2rem; padding: 0 0.75rem; margin-right: 0.25rem; font-size: var(--text-sm); line-height: 1; }
-[data-sideview-chip][hidden] { display: none; }
-[data-sideview-chip] [data-chip-label] { display: block; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A sideview's pill is named after it; a long name is cut short. */
+[data-amp-focus-modes] [data-sidebar-pill] [data-chip-label] { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* A card with no threads only shows while a card is being dragged, so there's somewhere to drop next to it. */
 [data-view-card][data-empty] { display: none; }
